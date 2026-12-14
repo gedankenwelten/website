@@ -7,5 +7,7 @@ Ausgenommen sind Bestandteile mit eigener Lizenz:
 - Schriften in public/schrift/ — Literata, Inter, Parisienne: SIL Open Font License 1.1
   (public/schrift/OFL-*.txt)
 - three.js in public/raum/vendor/ — MIT, © Three.js Authors (Kopf der Dateien)
+- slop3.js (Himmel, Texturen im Gedankenraum) — MIT, © Frank Hildebrandt und Browsercraft contributors;
+  als Abhängigkeit eingebunden und beim Bauen in public/raum/bau/ gebündelt
 - Die Notes selbst liegen nicht hier, sondern in github.com/gedankenwelten/gedankenwelten
   (CC BY-SA 4.0).
