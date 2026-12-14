@@ -30,7 +30,7 @@ git clone https://github.com/gedankenwelten/gedankenwelten      # die Notes
 git clone https://github.com/gedankenwelten/website             # dieses Repo
 cd website
 npm ci
-ln -s ../gedankenwelten/content/assets public/assets            # Banner und Bilder
+ln -sfn ../../gedankenwelten/content/assets public/assets            # Banner und Bilder
 GW_INHALT=../gedankenwelten/content node scripts/vorschau.mjs   # verkleinerte Banner (einmalig)
 GW_INHALT=../gedankenwelten/content npm run build               # → dist/
 npx astro preview
@@ -51,3 +51,45 @@ nach draußen), steht in `public/lesezeit.js` und `public/leser.js` — und in d
 
 Code: [MIT](LICENSE), Ausnahmen in [NOTICE](NOTICE). Schriften: SIL Open Font License (`public/schrift/OFL-*.txt`). Notes: CC BY-SA 4.0 im
 Schwester-Repo.
+
+## Gedankenraum lokal
+
+Mit gesetztem `GW_INHALT` und verlinkten Bannern startet `npm run dev` den Raum unter
+[localhost:4321/raum](http://localhost:4321/raum). Für den Mausfang braucht der Browser
+localhost oder HTTPS. **F** oder **Maus einfangen** schaltet ihn ein, **Esc** gibt die Maus
+frei. **WASD** und Pfeiltasten bewegen dich, **Shift** beschleunigt. Im Mausmodus wählt
+ein Klick das Objekt unter dem Punkt in der Mitte aus. Ziehen und Antippen funktionieren
+weiterhin ohne Mausfang.
+
+`npm run dev` und `npm run build` erzeugen die slop3.js-Texturen und das Browsermodul
+vor dem Start. Nach Änderungen an `src/raum/` während der Entwicklung reicht
+`npm run raum` und ein Neuladen. `npm run check:raum` prüft die TypeScript-Integration,
+`npm run test:raum` prüft Bewegung, Sonnenstand und die Geometrie der Türrahmen.
+
+Die Wanduhr über dem Eingang und der Himmel folgen der lokalen Gerätezeit.
+Die Sonnenbahn orientiert sich an 50° nördlicher Breite und ist für den Blick
+durch die Oberlichter angehoben. Der Browser fragt keinen Standort ab.
+Mit `/raum?himmel=tag&wolken=0` oder `/raum?himmel=nacht` lässt sich die Beleuchtung
+testen. Die Wanduhr zeigt dabei weiterhin die aktuelle Zeit.
+
+Der WebGL-Shader verfolgt vom Boden einen Reflexionsstrahl zu den Wänden, zum Hauptbild,
+zur Decke und zu den Sitzflächen des jeweiligen Saals. Ein zweiter Strahl prüft den
+Schatten der Sitzflächen. Seitenbilder, Nachbarsäle und weitere Reflexionen bleiben
+ausgespart. Die Lichtstrahlen im Staub nutzen `slop3.js/webgl/volumetric-light` und
+dieselben Fensteröffnungen wie die Lichtflecken am Boden. Bei reduzierter Bewegung
+ruhen die Staubkörner. `/raum?raytracing=aus` schaltet Reflexionen und Staub aus.
+
+Zwei hintereinander sichtbare Türbögen zeigen die echten Säle. Beim Überschreiten der
+Schwelle wird der bereits sichtbare Raum weiterverwendet. Hinter weiteren Bögen zeichnet
+ein Shader die Raumhülle mit Wandfarbe und Boden des Ziels. So bleibt die Zahl der
+gleichzeitig geladenen Bilder begrenzt. Die gewölbten Oberlichter und die Ringe der
+Kuppel teilen sich je Raumtyp eine Geometrie. Der Kalkputz wird mit
+`slop3.js/materials/tile-noise` einmal für alle Säle erzeugt.
+
+Die Tapeten kombinieren ein gewebtes Damastmuster mit der Farbe der Rubrik.
+Der Notizpfad und die Position der Tür bestimmen die Stuckvariante. Alle Säle
+teilen sich sechs Rahmenformen, drei Ornamente mit und ohne Goldakzent.
+Stuck und Türlaibungen teilen sich eine prozedurale Textur für Kalkadern,
+Körnung und Poren. Die Goldleisten reflektieren das Licht abhängig vom Blickwinkel.
+Die Eichenmaserung der Bänke entsteht beim Build mit dem `oak`-Preset aus
+`slop3.js/materials/presets`.
