@@ -19,13 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-
-Ausgenommen sind Bestandteile mit eigener Lizenz:
-
-- Schriften in public/schrift/ — Literata, Inter, Parisienne: SIL Open Font License 1.1
-  (public/schrift/OFL-*.txt)
-- three.js in public/raum/vendor/ — MIT, © Three.js Authors (Kopf der Dateien)
-- Die Notes selbst liegen nicht hier, sondern in github.com/gedankenwelten/gedankenwelten
-  (CC BY-SA 4.0).

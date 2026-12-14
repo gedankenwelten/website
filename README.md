@@ -49,5 +49,5 @@ nach draußen), steht in `public/lesezeit.js` und `public/leser.js` — und in d
 
 ## Lizenz
 
-Code: [MIT](LICENSE). Schriften: SIL Open Font License (`public/schrift/OFL-*.txt`). Notes: CC BY-SA 4.0 im
+Code: [MIT](LICENSE), Ausnahmen in [NOTICE](NOTICE). Schriften: SIL Open Font License (`public/schrift/OFL-*.txt`). Notes: CC BY-SA 4.0 im
 Schwester-Repo.
