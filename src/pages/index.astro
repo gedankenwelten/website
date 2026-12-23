@@ -467,6 +467,7 @@ const kurzMonat = (d) => {
             <span class="dertag__kennung"><b>Der Tag</b> <em>{t.datum}</em></span>
             <h2 class="dertag__titel">{t.titel}</h2>
             {t.text.map((absatz) => <p class="dertag__text">{absatz}</p>)}
+            {t.gruss && <p class="dertag__gruss">{t.gruss}</p>}
           </div>
           {t.notes.length > 0 && (
             <ul class="dertag__notes" data-zahl={t.notes.length}>

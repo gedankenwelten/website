@@ -18,6 +18,9 @@
  *   - [[Tagesnote]]
  *   - [[Bestands-Note]] — optional ein Satz, warum sie hierher gehört
  *
+ * Ein Absatz, der ganz fett gesetzt ist (`**Frohe Weihnachten**`), wird zum
+ * Gruß: groß wie der Titel, unter dem Text (24.12.2026).
+ *
  * Ohne Eintrag keine Karte: Nicht jeder Tag trägt, und ein leerer Platz ist
  * besser als ein dünner. Die Karte ist auch der Weg, Älteres zum Tag nach
  * vorn zu holen, ohne `aktualisiert:` zu verbiegen.
@@ -42,7 +45,7 @@ function isoTag(d) {
   return new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Berlin" }).format(d);
 }
 
-/** Alle Einträge der Datei, jeder { tag, titel, text: [Absätze], notes: [{note, satz}] }. */
+/** Alle Einträge der Datei, jeder { tag, titel, text: [Absätze], gruss, notes: [{note, satz}] }. */
 export function ladeTage() {
   if (!fs.existsSync(QUELLE)) return [];
   const roh = fs.readFileSync(QUELLE, "utf8");
@@ -54,6 +57,7 @@ export function ladeTage() {
     const rumpf = teil.slice(kopf[0].length);
     const text = [];
     const notes = [];
+    let gruss = null;
     for (const block of rumpf.split(/\n[ \t]*\n/)) {
       const b = block.trim();
       if (!b) continue;
@@ -63,6 +67,8 @@ export function ladeTage() {
           if (!note) continue;                 // ein Tippfehler darf den Build nicht kippen
           notes.push({ note, satz: (m[2] ?? "").replace(/[*_`]/g, "").trim() || null });
         }
+      } else if (/^\*\*[^*]+\*\*$/.test(b)) {
+        gruss = b.slice(2, -2).trim();
       } else if (!b.startsWith(">") && !b.startsWith("#")) {
         // Markdown-Reste fürs Auge glätten; Links behalten ihren Text.
         text.push(b.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/\[\[(?:[^\]|]+\|)?([^\]]+)\]\]/g, "$1")
@@ -70,7 +76,7 @@ export function ladeTage() {
       }
     }
     if (!text.length && !notes.length) continue;
-    tage.push({ tag: kopf[1], titel: kopf[2].replace(/[*_`]/g, "").trim(), text, notes });
+    tage.push({ tag: kopf[1], titel: kopf[2].replace(/[*_`]/g, "").trim(), text, gruss, notes });
   }
   return tage;
 }

@@ -1143,6 +1143,7 @@
 .dertag__kennung b { color: var(--akzent); font-weight: 600; text-transform: uppercase; letter-spacing: .08em; }
 .dertag__kennung em { font-style: normal; color: var(--tinte-fern); }
 .dertag__titel { margin: 0; font-size: 1.55rem; line-height: 1.2; font-weight: 600; color: var(--tinte); text-wrap: balance; }
+.dertag__gruss { margin: .35rem 0 0; font-size: 1.55rem; line-height: 1.2; font-weight: 600; color: var(--tinte); text-wrap: balance; }
 .dertag__text { margin: 0; font-size: var(--lese-neben); line-height: 1.6; color: var(--tinte-leise); }
 
 .dertag__notes {
@@ -1180,7 +1181,7 @@
 }
 @media (max-width: 700px) {
   .dertag { padding: 1.1rem 1rem 1.2rem; gap: 1.1rem; margin: 0 0 1rem; }
-  .dertag__titel { font-size: 1.3rem; }
+  .dertag__titel, .dertag__gruss { font-size: 1.3rem; }
   .dertag__notes { grid-template-columns: minmax(0, 1fr); }
   .dertag__note--haupt .dertag__weg { grid-template-columns: minmax(0, 1fr); gap: .7rem; }
   .dertag__satz { -webkit-line-clamp: unset; }
