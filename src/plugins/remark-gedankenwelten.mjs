@@ -28,6 +28,82 @@ function text(node) {
   return s;
 }
 
+/* ── Zeitmarken, die der Satz braucht ─────────────────────────────────
+   Eine Marke gehört in den Rand, solange der Satz ohne sie auskommt. Manche
+   Sätze brauchen die Zeit: „Wer wenig Zeit hat, steigt bei [▶ 43:21] ein“ las
+   sich als „steigt bei ein“, „(Beleg: ▶ bis ▶, ebd.)“ als „(Beleg: bis , ebd.)“
+   (Andreas, 23.12.2026, an der Bach-Note). Solche Marken bleiben im Satz stehen,
+   anklickbar wie die am Rand. */
+const istMarke = (n) => n?.data?.hProperties?.className?.includes?.("ts") ?? false;
+const NUR_BINDUNG = /^\s*(?:bis|und|sowie|[–—,;·/-]|,\s*und)\s*$/;
+
+function brauchtMarke(vor, nach) {
+  // „bei“, „bis“, „von“ und „gegen“ stehen im ganzen Bestand nur mit Uhrzeit vor einer Marke
+  if (/(?:^|[^\p{L}])(?:bei|bis|von|gegen|(?:ab|bei|gegen) (?:etwa|ca\.))\s*$/iu.test(vor)) return true;
+  // „▶ bis 31:17“, das Ende ohne eigene Marke
+  if (/^\s*(?:bis|–)\s*\d+:\d/.test(nach)) return true;
+  // „Göpel, ▶, ordnet …“: ein Einschub zwischen zwei Kommas
+  if (/,\s*$/.test(vor) && /^\s*[,.;]/.test(nach)) return true;
+  // „ab“ ist oft die Vorsilbe eines Verbs („Toleranz nehmen ab [▶ 48:11].“): dann Rand
+  if (/(?:^|[^\p{L}])ab\s+$/iu.test(vor)) {
+    if (!/^\s*[.;:!?]/.test(nach)) return true;
+    return /(?:^|[.,;:(—·*]\s*)(?:[^\s.,;:]+\s+){0,2}ab\s*$/iu.test(vor);
+  }
+  return false;
+}
+
+function markenImSatz(tree) {
+  visit(tree, (eltern) => {
+    const kinder = eltern.children;
+    if (!kinder?.some(istMarke) || eltern.type === "heading") return;
+    const wort = new Set();
+    const wert = (k) => (kinder[k]?.type === "text" ? kinder[k].value : null);
+
+    // Marken, die ein „bis“, „und“, Strich oder Komma verbindet, bilden eine Gruppe
+    for (let i = 0; i < kinder.length; i++) {
+      if (!istMarke(kinder[i])) continue;
+      let j = i;
+      while (istMarke(kinder[j + 2]) && wert(j + 1) !== null && NUR_BINDUNG.test(wert(j + 1))) j += 2;
+      const vor = wert(i - 1) ?? "", nach = wert(j + 1) ?? "";
+      // Der ganze Satz davor, auch wenn Kursives dazwischensteht: „(*TED2008*, ▶)“
+      const davor = kinder.slice(0, i).map((k) => (istMarke(k) ? "" : text(k))).join("");
+      if (j > i && /\(\s*$/.test(vor) && /^\s*\)/.test(nach)) {
+        // Die Klammer enthält nur Marken: Sie geht mit ihnen in den Rand. In Callout-Titeln
+        // räumt das Schritt 3 auf, der den Titel an der offenen Klammer erkennt.
+        if (!/^\s*\[!\w+\][^\n]*$/.test(vor)) {
+          kinder[i - 1].value = vor.replace(/\s*\(\s*$/, "");
+          for (let k = i + 1; k < j; k += 2) kinder[k].value = "";
+          kinder[j + 1].value = nach.replace(/^\s*\)/, "");
+        }
+      } else if (j > i || brauchtMarke(istMarke(kinder[i - 1]) ? "" : davor, nach)) {
+        for (let k = i; k <= j; k += 2) wort.add(kinder[k]);
+      } else if (/[:,;·(]\s*$/.test(davor) && /^\s*(?:[),;·]|(?:in|im|und|sowie)[\s,])/.test(nach)) {
+        // „(Beleg: ▶)“, „(TED2008, ▶ in …)“: ein Stellennachweis in einer Klammer
+        if (davor.lastIndexOf("(") > davor.lastIndexOf(")")) wort.add(kinder[i]);
+      }
+      i = j;
+    }
+    for (const m of wort) {
+      const h = m.data.hProperties;
+      h.className = [...h.className.filter((c) => c !== "ts--im-satz"), "ts--wort"];
+      delete h.style;
+      delete h["aria-hidden"];
+    }
+  });
+
+  // Was am Rand bleibt, neu stapeln
+  visit(tree, ["paragraph", "heading"], (absatz) => {
+    let n = 0;
+    visit(absatz, istMarke, (m) => {
+      const h = m.data.hProperties;
+      if (h.className.includes("ts--wort")) return;
+      if (n > 0) h.style = `top:calc(.5em + ${(n * 1.55).toFixed(2)}em)`;
+      else delete h.style;
+      n++;
+    });
+  });
+}
+
 /** Wie `text`, aber ohne Zeitmarken (`span.ts`) — für den Zitat-Schlüssel. */
 function sprechtext(node) {
   if (node.data?.hProperties?.className?.includes?.("ts")) return "";
@@ -167,6 +243,8 @@ export default function remarkGedankenwelten() {
         return i + teile.length;
       });
     });
+
+    markenImSatz(tree);
 
     /* ── 2. Wikilinks und Einbettungen ──────────────────────────────── */
     visit(tree, "text", (node, i, eltern) => {

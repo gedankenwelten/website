@@ -161,7 +161,8 @@ const gesprocheneZeit = (s) => {
 };
 document.querySelectorAll(".ts:not(.ts--stumm)").forEach((ts) => {
   if (!videoId || ts.closest("h1, h2, h3, h4, h5, h6")) {
-    ts.setAttribute("aria-hidden", "true");
+    // Eine Zeit, die der Satz braucht („steigt bei 43:21 ein“), wird mitgelesen
+    if (!ts.classList.contains("ts--wort")) ts.setAttribute("aria-hidden", "true");
     return;
   }
   ts.setAttribute("role", "button");

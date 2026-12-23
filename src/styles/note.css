@@ -366,6 +366,15 @@ h1 {
 .ts:hover { color: var(--akzent); }
 .ts:hover::after { opacity: 1; }
 .ts.klingt { color: var(--akzent); font-weight: 600; }
+/* Die Zeit, die der Satz braucht („steigt bei 43:21 ein“): bleibt im Satz, in seiner Schrift */
+.ts.ts--wort {
+  position: static; display: inline; width: auto; margin: 0; padding: 0; border: 0; text-align: inherit;
+  font: inherit; font-variant-numeric: tabular-nums; letter-spacing: 0; vertical-align: baseline;
+  color: inherit; user-select: auto; border-bottom: 1px solid var(--linie); border-radius: 0;
+}
+.ts.ts--wort::after { content: none; }
+.ts.ts--wort:hover, .ts.ts--wort.klingt { color: var(--akzent); }
+.ts--wort.ts--stumm { border-bottom: 0; }
 
 /* ── Blick in die Zielnote (blick.js) ──
    Früher die Schwester des Vorschaubilds am Zeitstempel (bis 07.11.2026). Sie folgt nicht der Maus und nimmt keine Klicks —

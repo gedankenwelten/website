@@ -50,7 +50,8 @@
 .schau__inhalt .strang { width: auto; margin-left: 0; }
 /* Zeitmarken zeigen in den Rand — den gibt es hier nicht — und öffneten
    den Begleiter *dieser* Seite mit dem Video einer anderen. Weg damit. */
-.schau__inhalt .ts { display: none; }
+.schau__inhalt .ts:not(.ts--wort) { display: none; }
+.schau__inhalt .ts--wort { pointer-events: none; border-bottom: 0; }
 .schau__inhalt .banner { margin-top: 0; }
 /* Aus der Vorschau heraus führt keine Tür in den Raum — erst die Seite selbst. */
 .schau__inhalt header.strang a.raumtor { display: none; }

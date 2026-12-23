@@ -72,7 +72,7 @@
   // Was keine Prosa ist, die man verbessern könnte: die Fragen am Ende und
   // die Verbindungen (die stehen ohnehin in der Randspalte).
   const OHNE = /^(weiterdenken|verbindungen|inhalt)\b/i;
-  const WEG = ".ts, .oton__horen, img, svg, button, iframe, video, audio, script, style, .verb-griff";
+  const WEG = ".ts:not(.ts--wort), .oton__horen, img, svg, button, iframe, video, audio, script, style, .verb-griff";
   const AUSSEN = ".marken-zeile, .verbessern-hinweis, [hidden], hr, script, style, figure, iframe";
 
   const flach = (el) => {
