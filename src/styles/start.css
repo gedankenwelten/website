@@ -842,10 +842,9 @@
   }
   .lenkung__ansicht::-webkit-scrollbar { display: none; }
   .lenkung__ansicht > * { flex: 0 0 auto; }
-  /* „Nur Neueste“ vorn, gleich neben der Klappe (24.12.2026, Andreas): Am
-     Ende der Wischzeile sah ihn niemand, dabei entscheidet er, was das Feld
-     zeigt. Die Wege dahinter führen woandershin, er stellt nur ein. */
-  .neueste { position: static; flex: 0 0 auto; padding: .3rem .55rem .3rem .4rem; order: -1; }
+  /* „Nur Neueste“ steht auf dem Telefon als „Neu“ in der Kopfleiste
+     (24.12.2026, Andreas): Am Ende der Wischzeile sah ihn niemand. */
+  .neueste { display: none; }
   /* Ein Datum je Note statt zwei (09.11.2026, Andreas): Erstellt und
      Aktualisiert brachen auf zwei Zeilen um, jede Note wurde eine Zeile
      höher. Es bleibt das jüngere — wer „Nur Neueste“ wählt, ordnet nach

@@ -224,7 +224,7 @@ const kurzMonat = (d) => {
 </head>
 <body class="ist-start">
 
-<Kopfleiste />
+<Kopfleiste neueste />
 
 {/* Die Zeitleiste gehört zum Faden — sie zeigt, wie weit man sich beim
     Gehen vom Neuesten entfernt hat. Im Feld hätte sie nichts zu sagen. */}
@@ -978,17 +978,28 @@ const kurzMonat = (d) => {
 
   mehr.addEventListener("click", () => { gezeigt += PORTION; auslegen(); });
 
-  const neuesteKnopf = document.getElementById("nurNeueste");
-  neuesteKnopf.setAttribute("aria-checked", String(nurNeueste));
-  neuesteKnopf.addEventListener("click", () => {
+  /* Zwei Schalter, ein Zustand: der unter den Wegen und, auf dem Telefon,
+     das „Neu“ in der Kopfleiste. */
+  const neuesteKnoepfe = ["nurNeueste", "kopfNeu"].map((id) => document.getElementById(id)).filter(Boolean);
+  for (const k of neuesteKnoepfe) k.setAttribute("aria-checked", String(nurNeueste));
+  function neuesteUmschalten() {
     nurNeueste = !nurNeueste;
-    neuesteKnopf.setAttribute("aria-checked", String(nurNeueste));
+    for (const k of neuesteKnoepfe) k.setAttribute("aria-checked", String(nurNeueste));
     try {
       if (nurNeueste) localStorage.setItem("gw-nur-neueste", "1");
       else localStorage.removeItem("gw-nur-neueste");
     } catch {}
     gezeigt = PORTION;
     welle(() => { quelle = null; balken.hidden = true; auslegen(); });
+  }
+  document.getElementById("nurNeueste").addEventListener("click", neuesteUmschalten);
+  /* Aus der Kopfleiste geschaltet, steht man oft tief im Feld: Die Karten
+     ordnen sich neu, und unter dem Daumen läge eine andere. Darum zurück an
+     den Anfang des Feldes, wenn man schon darin ist. */
+  document.getElementById("kopfNeu")?.addEventListener("click", () => {
+    neuesteUmschalten();
+    const feldEl = document.getElementById("feld");
+    if (feldEl.getBoundingClientRect().top < 0) feldEl.scrollIntoView({ block: "start", behavior: "smooth" });
   });
 
   /* ── Auf dem Telefon von selbst nachlegen ──
