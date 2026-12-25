@@ -42,6 +42,11 @@ const lesezeit = lesezeitVon(note.body);
 const erstelltRoh = d.erstellt ?? d.date;
 const erstellt = lesbar(erstelltRoh);
 const gewachsen = datum && erstellt && isoVon(d.aktualisiert) > isoVon(erstelltRoh);
+/* „Leise modernisiert" (Andreas, 25.12.2026): geprüft und überarbeitet, ohne
+   auf der Startseite nach vorn zu rücken. Dort zählt weiter `aktualisiert:`;
+   dieses Datum steht nur hier, und nur, wenn es das jüngere ist. */
+const modernisiert = d.modernisiert && !(isoVon(d.aktualisiert) >= isoVon(d.modernisiert))
+  ? lesbar(d.modernisiert) : null;
 
 const rubrik = note.id.split("/")[0];
 /* Ohne `description:` stand im Suchtreffer und in jeder Link-Vorschau der
@@ -114,6 +119,7 @@ const verbessernMail = "mailto:luc@gedankenwelten.org?subject="
       {gewachsen
         ? <><i aria-hidden="true">·</i><span>erstellt {erstellt}</span><i aria-hidden="true">·</i><span>aktualisiert {datum}</span></>
         : (erstellt ?? datum) && <><i aria-hidden="true">·</i><span>{erstellt ? "erstellt" : "aktualisiert"} {erstellt ?? datum}</span></>}
+      {modernisiert && <><i aria-hidden="true">·</i><span>modernisiert {modernisiert}</span></>}
       <i aria-hidden="true">·</i><span>{lesezeit} Min. Lesezeit</span>
       {zeitstempel.length > 0 && <><i aria-hidden="true">·</i>{zeitstempel.length} Belegstellen</>}
       {/* Herkunft offen, nicht als Haftungsausschluss (der schützt nicht), sondern
