@@ -363,6 +363,23 @@ const kurzMonat = (d) => {
   {/* ── Die Themenwolke ── */}
   <section class="wolke" id="wolke" aria-label="Themen" hidden>
     <p class="wolke__satz">{wolke.length} Themen laufen durch den Bestand. Groß steht, was oft vorkommt; die Farbe zeigt, in welcher Rubrik ein Thema am meisten zu Hause ist.</p>
+    {/* Eine schlichte Suche im Gewusel (26.12.2026, Andreas): Beim Tippen
+        treten die anderen Wörter zurück, die passenden bleiben stehen. */}
+    <div class="wolke__suche">
+      <label class="sieb__feld">
+        <svg class="sieb__lupe" viewBox="0 0 16 16" aria-hidden="true">
+          <circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.4"/>
+          <path d="M10.4 10.4 L14 14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+        <input id="wolkeFeld" type="search" autocomplete="off" autocapitalize="none" spellcheck="false"
+               enterkeyhint="done" placeholder="Ein Thema suchen …" aria-label="Themen durchsuchen">
+      </label>
+      <p class="wolke__fund" id="wolkeFund" aria-live="polite"></p>
+      {/* Am großen Schirm ist die Figur höher als das Fenster: Hier stehen
+          die Treffer noch einmal beisammen (für die Maus; Tastatur und
+          Vorlesen gehen über die Wörter selbst). */}
+      <p class="wolke__kurz" id="wolkeKurz" aria-hidden="true"></p>
+    </div>
     <ul class="wolke__liste">
       {wolke.map((t) => (
         <li>
@@ -1065,9 +1082,91 @@ const kurzMonat = (d) => {
   const themenKnopf = document.getElementById("themenKnopf");
   const inDerWolke = new Set([...wolkeEl.querySelectorAll("[data-thema]")].map((b) => b.dataset.thema));
 
+  /* Die Suche in der Wolke. Verglichen wird gefaltet: klein, Bindestrich
+     als Leerzeichen, „ä" als „ae" und als „a" — so finden „Völkerrecht",
+     „voelkerrecht" und „volkerrecht" dasselbe Wort. `stellen` merkt sich,
+     von welchem Buchstaben jedes gefaltete Zeichen stammt, damit der
+     Treffer im Wort hervorgehoben werden kann. */
+  const wolkeFeld = document.getElementById("wolkeFeld");
+  const wolkeFund = document.getElementById("wolkeFund");
+  const wolkeKurz = document.getElementById("wolkeKurz");
+  const wolkeListe = wolkeEl.querySelector(".wolke__liste");
+  const UMSCHRIFT = { ä: "ae", ö: "oe", ü: "ue", ß: "ss" };
+  function falten(text, umschrift) {
+    let s = ""; const stellen = [];
+    [...text.normalize("NFC").toLowerCase()].forEach((z, i) => {
+      const f = (umschrift && UMSCHRIFT[z])
+        || (z === "-" ? " " : z === "ß" ? "ss" : z.normalize("NFD").replace(/[\u0300-\u036f]/g, ""));
+      for (const c of f) { s += c; stellen.push(i); }
+    });
+    return { s, stellen };
+  }
+  const wolkeWoerter = [...wolkeListe.querySelectorAll(".wolke__wort")].map((el) => {
+    const schrift = el.querySelector(".wolke__text");
+    const text = schrift.textContent;
+    return { el, schrift, text, formen: [falten(text, true), falten(text, false)] };
+  });
+  let wolkeTreffer = [];
+
+  function wolkeSuchen(eingabe) {
+    if (wolkeFeld.value !== eingabe) wolkeFeld.value = eingabe;
+    const teile = [true, false].map((u) => falten(eingabe, u).s.split(/\s+/).filter(Boolean));
+    const sucht = teile[0].length > 0;
+    wolkeTreffer = [];
+    for (const w of wolkeWoerter) {
+      const art = !sucht ? -1 : w.formen.findIndex((f, i) => teile[i].every((t) => f.s.includes(t)));
+      const passt = art >= 0;
+      if (passt) wolkeTreffer.push(w);
+      w.el.classList.toggle("ist-treffer", passt);
+      // Was zurücktritt, ist auch für Tastatur und Vorlesen nicht da.
+      w.el.inert = sucht && !passt;
+      if (!passt) { if (w.schrift.childElementCount) w.schrift.textContent = w.text; continue; }
+      const hell = new Set();
+      for (const t of teile[art]) {
+        const von = w.formen[art].s.indexOf(t);
+        for (let i = von; i < von + t.length; i++) hell.add(w.formen[art].stellen[i]);
+      }
+      const stuecke = [];
+      [...w.text].forEach((z, i) => {
+        const an = hell.has(i), letztes = stuecke.at(-1);
+        if (letztes && letztes.an === an) letztes.z += z; else stuecke.push({ an, z });
+      });
+      w.schrift.replaceChildren(...stuecke.map(({ an, z }) => {
+        if (!an) return z;
+        const m = document.createElement("mark"); m.textContent = z; return m;
+      }));
+    }
+    const n = wolkeTreffer.length;
+    wolkeListe.classList.toggle("sucht", sucht && n > 0);
+    wolkeListe.classList.toggle("ohne-treffer", sucht && n === 0);
+    wolkeListe.classList.toggle("wenige", n > 0 && n <= 12);
+    wolkeFund.textContent = !sucht ? "" : n === 0 ? "Dazu gibt es noch kein Thema."
+      : n === 1 ? "Ein Thema" : `${n} Themen`;
+    wolkeKurz.replaceChildren(...(n <= 12 ? wolkeTreffer : []).map((w) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.tabIndex = -1; b.dataset.thema = w.el.dataset.thema; b.textContent = w.text;
+      b.style.setProperty("--farbe", w.el.style.getPropertyValue("--farbe"));
+      return b;
+    }));
+  }
+
+  wolkeFeld.addEventListener("input", () => wolkeSuchen(wolkeFeld.value));
+  wolkeFeld.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      // Ein einziges Thema, oder eines, das genau so heißt: gleich hin.
+      const genau = wolkeTreffer.find((w) => w.formen.some((f, i) => f.s === falten(wolkeFeld.value.trim(), i === 0).s));
+      const ziel = wolkeTreffer.length === 1 ? wolkeTreffer[0] : genau;
+      if (ziel) { wolkeFeld.blur(); themaSetzen(ziel.el.dataset.thema); }
+      else if (matchMedia("(pointer: coarse)").matches) wolkeFeld.blur();
+    }
+    if (e.key === "Escape" && wolkeFeld.value) { e.preventDefault(); e.stopPropagation(); wolkeSuchen(""); }
+  });
+
   function wolkeZeigen(auf) {
     if (auf && wurzel.dataset.ansicht === "faden") ansichtSetzen("feld", false);
     wolkeEl.hidden = !auf;
+    if (!auf) wolkeSuchen("");
     wurzel.toggleAttribute("data-wolke", auf);
     themenKnopf.setAttribute("aria-pressed", String(auf));
   }
