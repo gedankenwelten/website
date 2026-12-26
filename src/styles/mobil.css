@@ -202,7 +202,7 @@
   }
   .fusszeile--fest.ist-offen { flex-direction: column; align-items: flex-start; }
   .fusszeile--fest .fusszeile__wege { gap: .45rem 1.1rem; align-items: center; }
-  .fusszeile--fest:not(.ist-offen) .fusszeile__wege a:not([href="/Impressum"]):not([href="/Datenschutz"]) { display: none; }
+  .fusszeile--fest:not(.ist-offen) .fusszeile__wege a:not([href="/MCP"]):not([href="/Impressum"]):not([href="/Datenschutz"]) { display: none; }
   .fusszeile--fest .fusszeile__mehr {
     display: inline-flex; align-items: baseline; gap: .35rem; flex: none;
     margin: 0 1.1rem 0 0; padding: 0; border: 0; background: none; line-height: inherit;
@@ -228,4 +228,7 @@
   .kopfleiste__marke { font-size: 14.5px; }
   .rubrikwahl__knopf { letter-spacing: .04em; padding: .42rem .4rem; }
   .kopfleiste__weg, .kopfleiste__werkzeug { gap: .3rem; }
+  /* Mehr · Chat/MCP · Impressum · Datenschutz in einer Zeile, bis 360 px. */
+  .fusszeile--fest:not(.ist-offen) .fusszeile__wege { column-gap: .7rem; }
+  .fusszeile--fest:not(.ist-offen) .fusszeile__mehr { margin-right: .7rem; }
 }
