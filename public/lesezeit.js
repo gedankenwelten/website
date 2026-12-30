@@ -10,7 +10,12 @@
    Kein Cookie, keine Kennung, nichts über den Seitenaufruf hinaus — dieselben
    Regeln wie dort (Datenschutzerklärung, 16.09.2026). Ausgewertet von
    `herodot.py` im Cortex. Wer mehrmals weg- und zurückwechselt, sendet mehrmals
-   den laufenden Stand; gezählt wird dort der größte. */
+   den laufenden Stand; gezählt wird dort der größte.
+
+   Unterwegs meldet es sich außerdem einmal je Viertel der Note („gelesen-25“ bis
+   „gelesen-100“, seit 30.12.2026): nur der Anteil, sonst nichts. So sieht
+   Herodot unter „Jetzt“, dass jemand noch liest, und hängt nicht allein an der
+   Meldung beim Verlassen. In die Statistik gehen diese Zeichen nicht ein. */
 
 (() => {
   const blatt = document.querySelector("article.blatt");
@@ -23,12 +28,20 @@
   const offen = () => !rahmen || rahmen.classList.contains("offen");
 
   const RUHE = 90;   // Sekunden ohne jede Regung: dann liest niemand mehr
-  let sekunden = 0, zuletzt = Date.now(), tiefe = 0, gesendet = 0;
+  let sekunden = 0, zuletzt = Date.now(), tiefe = 0, gesendet = 0, viertel = 0;
 
   const regung = () => { zuletzt = Date.now(); };
   for (const e of ["scroll", "wheel", "keydown", "pointermove", "touchstart"]) {
     addEventListener(e, regung, { passive: true });
   }
+
+  // Höchstens vier Meldungen je Seite. Wer springt, meldet nur das Viertel, in dem er ankommt.
+  const melden = () => {
+    const jetzt = Math.floor((tiefe + 1) / 25) * 25;   // ein Prozent Spiel, damit das Ende sicher zählt
+    if (jetzt <= viertel || sekunden < 5 || !window.umami) return;
+    viertel = jetzt;
+    window.umami.track(`gelesen-${viertel}`);
+  };
 
   const messen = () => {
     if (!offen()) return;
@@ -42,7 +55,10 @@
   setInterval(() => {
     if (!offen()) return;
     if (rahmen) messen();   // im Raum fährt die Seite ins Bild, ohne dass jemand scrollt
-    if (document.visibilityState === "visible" && Date.now() - zuletzt < RUHE * 1000) sekunden++;
+    if (document.visibilityState === "visible" && Date.now() - zuletzt < RUHE * 1000) {
+      sekunden++;
+      melden();
+    }
   }, 1000);
 
   const senden = () => {
