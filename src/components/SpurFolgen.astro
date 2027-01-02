@@ -1,0 +1,41 @@
+---
+/**
+ * „Dieser Spur folgen“ — der Hinweis im Kopf einer Spur mit eigenem Feed
+ * (`spur-feed: true`, seit 02.01.2027). Für Menschen, die nicht wissen, was ein
+ * Feed ist: erst, was man davon hat, dann, was man tut. Die nackte Adresse
+ * zeigt im Browser nur Rohtext, darum wird sie kopiert und nicht geöffnet.
+ * Erst wenn das Kopieren nicht geht (oder ohne Skript), steht sie zum
+ * Abschreiben da.
+ */
+const { feed } = Astro.props;
+---
+<div class="spurfolgen">
+  <p>
+    <b>Dieser Spur folgen:</b> Kommt etwas Neues dazu, siehst du es von selbst. Füg dafür diese Adresse
+    in einen <a href="/Feeds">Feed-Reader</a> ein, eine App zum Abonnieren.
+  </p>
+  <button class="feed__kopieren" type="button" data-spurfeed={feed}>Adresse kopieren</button>
+  <span class="vorlesen" role="status"></span>
+  <code hidden>{feed}</code>
+  <noscript><code>{feed}</code></noscript>
+</div>
+<script is:inline>
+  {
+    const k = document.querySelector("[data-spurfeed]");
+    const ansage = k.parentNode.querySelector("[role=status]"), adresse = k.parentNode.querySelector("code");
+    const war = k.textContent;
+    let uhr;
+    k.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(k.dataset.spurfeed);
+        k.textContent = "Kopiert"; k.classList.add("ist-kopiert"); ansage.textContent = "Adresse kopiert";
+        clearTimeout(uhr);
+        uhr = setTimeout(() => { k.textContent = war; k.classList.remove("ist-kopiert"); ansage.textContent = ""; }, 2400);
+      } catch {
+        adresse.hidden = false;
+        getSelection().selectAllChildren(adresse);
+        ansage.textContent = "Kopieren ging nicht. Die Adresse steht jetzt unter dem Knopf.";
+      }
+    });
+  }
+</script>

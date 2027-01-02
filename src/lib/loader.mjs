@@ -14,6 +14,7 @@ import { pathToFileURL } from "node:url";
 import matter from "gray-matter";
 import { INHALT, RUBRIKEN } from "./notizen.mjs";
 import { alleSeiten } from "./seiten.mjs";
+import { hatSpurFeed, mitMarken } from "./spurfeed.mjs";
 
 /**
  * Ein Kniff vor dem Parsen: In `[[Ziel|Text]]` ist der senkrechte Strich der
@@ -56,7 +57,7 @@ function ohneBetonung(link) {
  * stehen — die Datei hat sich ja nicht bewegt. Das kostet sonst eine
  * Viertelstunde Fehlersuche an einem Fehler, den es gar nicht gibt.
  */
-const FORM_VERSION = 8;
+const FORM_VERSION = 9;
 
 export function notizenLoader() {
   return {
@@ -80,6 +81,11 @@ export function notizenLoader() {
           try {
             const roh = fs.readFileSync(voll, "utf8");
             const { data, content } = matter(roh);
+            const rendered = await renderMarkdown(vorbereiten(content), {
+              fileURL: pathToFileURL(voll),
+            });
+            // Sprungziele, die eine umbenannte Überschrift überleben
+            if (rubrik === "Spuren" && hatSpurFeed(data)) rendered.html = mitMarken(rendered.html);
             store.set({
               id,
               data: await parseData({ id, data }),
@@ -88,9 +94,7 @@ export function notizenLoader() {
               // liegt aber absichtlich außerhalb. Bilder adressieren wir
               // ohnehin absolut (/assets/…), also brauchen wir ihn nicht.
               digest: generateDigest(`v${FORM_VERSION}:${roh}`),
-              rendered: await renderMarkdown(vorbereiten(content), {
-                fileURL: pathToFileURL(voll),
-              }),
+              rendered,
             });
             geladen++;
           } catch (fehler) {

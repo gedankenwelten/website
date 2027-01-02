@@ -659,7 +659,7 @@ h1 {
 
 /* Wer an eine Überschrift springt, soll sie sehen und nicht unter der
    Kopfleiste suchen. */
-#text :is(h2, h3)[id] { scroll-margin-top: calc(var(--kopf) + 1.4rem); }
+#text :is(h2, h3)[id], .eintragsmarke { scroll-margin-top: calc(var(--kopf) + 1.4rem); }
 
 /* ── Links ── */
 .strang a:not(.ts) {
@@ -1282,6 +1282,22 @@ details.malerhand p:last-child { color: var(--tinte-fern); font-size: .94em; }
 }
 .feed__kopieren:hover { color: var(--akzent); border-color: var(--akzent); }
 .feed__kopieren.ist-kopiert { color: var(--papier); background: var(--akzent); border-color: var(--akzent); }
+
+/* „Dieser Spur folgen“ im Kopf einer Spur (SpurFolgen.astro) */
+.spurfolgen {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.5rem;
+  margin: 0 0 2rem; padding: .9rem 0;
+  border-top: 1px solid var(--linie); border-bottom: 1px solid var(--linie);
+  font-family: "Inter", -apple-system, sans-serif; font-size: .84rem; line-height: 1.55; color: var(--tinte-leise);
+}
+.strang .spurfolgen p { flex: 1 1 20rem; margin: 0; }
+.spurfolgen .feed__kopieren { min-height: 2.5rem; }
+.spurfolgen b { font-weight: 600; color: var(--tinte); }
+.spurfolgen code {
+  flex: 1 0 100%; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .76rem;
+  word-break: break-all; user-select: all;
+}
+.spurfolgen code[hidden] { display: none; }
 
 /* ── Von hier einen Faden gehen ──
    Ein Knopf zwischen Text und Stern, in der Sprache der Lenkung auf der

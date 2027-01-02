@@ -1129,6 +1129,27 @@ window.gwSchau = (() => {
   }
 }
 
+/* ── Ein Sprung in Eingeklapptes klappt es auf ──
+   Ältere Einträge einer Spur liegen in <details>. Wer über einen Link oder aus
+   dem Feed-Reader genau dorthin springt (`#eintrag-2026-12-03`), soll den Text
+   sehen und nicht eine zugeklappte Zeile. Zwei Fälle: Das Ziel liegt in einem
+   Kasten, oder der Kasten folgt direkt auf die Überschrift, auf die gezeigt wird. */
+{
+  const aufklappen = () => {
+    let ziel = null;
+    try { ziel = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch {}
+    if (!ziel || !ziel.closest("#text")) return;
+    let zu = false;
+    const auf = (d) => { if (d && !d.open) { d.open = true; zu = true; } };
+    for (let d = ziel.closest("details"); d; d = d.parentElement?.closest("details")) auf(d);
+    const danach = ziel.closest("h2, h3, h4")?.nextElementSibling;
+    if (danach?.matches("details")) auf(danach);
+    if (zu) ziel.scrollIntoView();
+  };
+  aufklappen();
+  addEventListener("hashchange", aufklappen);
+}
+
 /* ── Ein Klick im Stern schaut erst hinein ──
    Ein Knoten ist ein Link, und das bleibt er: Rechtsklick, mittlere
    Taste, ⌘-Klick führen weiterhin auf die Seite. Der einfache Klick aber

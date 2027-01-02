@@ -8,6 +8,7 @@ import { getCollection } from "astro:content";
 import { ladeGraph } from "./graph.mjs";
 import { ladeIndex } from "./notizen.mjs";
 import { SITE } from "./site.mjs";
+import { ohneMarken } from "./spurfeed.mjs";
 import raumRaetsel from "../data/raum-raetsel.json";
 
 /* Im Feed-Reader soll eine Note mit ihrem Gedanken beginnen, nicht mit der
@@ -18,7 +19,7 @@ const WERKSTATT = /<details\b[^>]*>\s*<summary>(?:(?!<\/summary>)[\s\S])*?(?:ðŸŽ
 const escape = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 function feedInhalt(html, raetsel) {
-  const rumpf = html.replace(WERKSTATT, "");
+  const rumpf = ohneMarken(html).replace(WERKSTATT, "");
   return raetsel ? `<p><em>${escape(raetsel)}</em></p>\n${rumpf}` : rumpf;
 }
 

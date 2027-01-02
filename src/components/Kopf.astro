@@ -16,6 +16,7 @@ const {
   rubrik = null,          // für den Rubrik-Feed als Alternative
   datum = null,           // `aktualisiert:` der Note (Date oder Text)
   erstellt = null,
+  spurFeed = null,        // eigener Feed einer Spur (lib/spurfeed.mjs)
 } = Astro.props;
 
 const voll = titel ? `${titel} · ${SITE.name}` : SITE.name;
@@ -127,6 +128,8 @@ const jsonld = daten && JSON.stringify(daten).replace(/</g, "\\u003c");
 {bild && <meta property="og:image:height" content="500">}
 {jsonld && <script type="application/ld+json" set:html={jsonld} />}
 
+{/* Zuerst der engste: Wer die Adresse dieser Seite in einen Reader gibt, meint die Spur. */}
+{spurFeed && <link rel="alternate" type="application/rss+xml" title={titel} href={spurFeed}>}
 <link rel="alternate" type="application/rss+xml" title={`${SITE.name} — alle Notes`} href={`${SITE.url}/index.xml`}>
 {rubrik && <link rel="alternate" type="application/rss+xml" title={`${SITE.name} — ${rubrik}`} href={`${SITE.url}/${rubrik}/index.xml`}>}
 

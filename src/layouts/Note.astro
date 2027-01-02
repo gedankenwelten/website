@@ -14,6 +14,9 @@ import Kopf from "../components/Kopf.astro";
 import Fusszeile from "../components/Fusszeile.astro";
 import Schau from "../components/Schau.astro";
 import Verbessern from "../components/Verbessern.astro";
+import SpurFolgen from "../components/SpurFolgen.astro";
+import { hatSpurFeed, spurFeedUrl } from "../lib/spurfeed.mjs";
+import { noteUrl } from "../lib/slug.mjs";
 import { lesbar, isoVon } from "../lib/datum.mjs";
 import "../styles/mobil.css";
 
@@ -49,6 +52,9 @@ const modernisiert = d.modernisiert && !(isoVon(d.aktualisiert) >= isoVon(d.mode
   ? lesbar(d.modernisiert) : null;
 
 const rubrik = note.id.split("/")[0];
+// Eine Spur mit eigenem Feed (lib/spurfeed.mjs)
+const spurFeed = rubrik === "Spuren" && hatSpurFeed(d)
+  ? spurFeedUrl(noteUrl(rubrik, note.id.slice(rubrik.length + 1))) : null;
 /* Ohne `description:` stand im Suchtreffer und in jeder Link-Vorschau der
    allgemeine Satz der Seite — bei 304 von 317 Vitas (01.10.2026). Der
    Auszug ist kein Urteil, aber er spricht wenigstens von dieser Seite. */
@@ -80,7 +86,7 @@ const verbessernMail = "mailto:luc@gedankenwelten.org?subject="
 <!DOCTYPE html>
 <html lang="de" data-theme="hell">
 <head>
-  <Kopf titel={d.title} beschreibung={beschreibung} bild={kopf.banner ?? null} rubrik={rubrik} datum={d.aktualisiert} erstellt={erstelltRoh} />
+  <Kopf titel={d.title} beschreibung={beschreibung} bild={kopf.banner ?? null} rubrik={rubrik} datum={d.aktualisiert} erstellt={erstelltRoh} spurFeed={spurFeed} />
 </head>
 <body>
 
@@ -144,6 +150,7 @@ const verbessernMail = "mailto:luc@gedankenwelten.org?subject="
 
     <h1>{d.title}</h1>
     {d.description && <p class="standfirst">{d.description}</p>}
+    {spurFeed && <SpurFolgen feed={spurFeed} />}
   </header>
 
   {/* Was die Suche liest: der Text der Note, nichts sonst. Der Stern
